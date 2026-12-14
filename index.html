@@ -116,15 +116,6 @@
   #toast{ position:fixed; left:50%; bottom:30px; transform:translateX(-50%); background:rgba(0,0,0,.8); color:#fff; padding:12px 22px; border-radius:14px; font-size:18px; z-index:50; display:none; max-width:90vw; text-align:center; }
   #toast.show{ display:block; }
 
-  /* ---------- 인쇄 ---------- */
-  #printArea{ display:none; }
-  @media print{
-    html,body{ background:#fff !important; overflow:visible !important; height:auto !important; }
-    body > *:not(#printArea){ display:none !important; }
-    #printArea{ display:flex !important; width:4in; height:6in; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-    #printArea img{ display:block; width:2in; height:6in; }
-    #printArea.grid img{ width:4in; height:6in; }
-  }
 
   @media (orientation:portrait){
     .shootWrap{ flex-direction:column; }
@@ -272,7 +263,7 @@ button:focus-visible,a:focus-visible{ outline:3px solid #ad7440; outline-offset:
   padding-bottom:max(18px,env(safe-area-inset-bottom));
 }
 #result,#shoot{ overflow:auto; }
-.vbtn,#saveBtn,#printBtn,#retakeBtn,#nextBtn,#cancelBtn{ min-height:44px; }
+.vbtn,#saveBtn,#retakeBtn,#nextBtn,#cancelBtn{ min-height:44px; }
 
 @media (orientation:portrait){
   #stage{
@@ -310,11 +301,7 @@ button:focus-visible,a:focus-visible{ outline:3px solid #ad7440; outline-offset:
   #viewer{ padding-top:max(24px,env(safe-area-inset-top)); }
   #viewImg{ width:min(100%,440px); }
 }
-@media print{
-  #printArea{ padding:0; }
-}
 </style>
-<style id="pageStyle"></style>
 </head>
 <body>
 
@@ -359,7 +346,6 @@ button:focus-visible,a:focus-visible{ outline:3px solid #ad7440; outline-offset:
       <p class="hint">휴대폰 카메라로 QR을 찍고<br>사진을 <b>꾹</b> 눌러서 저장하세요</p>
       <div class="btns">
         <button id="saveBtn">사진 저장</button>
-        <button id="printBtn">인쇄</button>
         <button id="retakeBtn">다시 찍기</button>
       </div>
       <button id="nextBtn" class="big">다음 친구</button>
@@ -375,14 +361,13 @@ button:focus-visible,a:focus-visible{ outline:3px solid #ad7440; outline-offset:
   <a id="viewDl" class="vbtn" href="#">사진 저장하기</a>
 </section>
 
-<div id="printArea"></div>
 <div id="toast"></div>
 
 <script>
 /* ===================== 설정 ===================== */
 const CONFIG = {
-  SUPABASE_URL: '',              // 예: 'https://abcdxyz.supabase.co'
-  SUPABASE_KEY: '',              // anon 키(eyJ...) 또는 publishable 키(sb_publishable_...)
+  SUPABASE_URL: 'https://qprksmuivuknplzugfeg.supabase.co',              // 예: 'https://abcdxyz.supabase.co'
+  SUPABASE_KEY: 'sb_publishable_HiXCgMBb4iiLJ5MXPZKRMQ_agvIAxZR',              // anon 키(eyJ...) 또는 publishable 키(sb_publishable_...)
   BUCKET: 'xmas-photobooth',
   TITLE: 'Merry Christmas',
   SUBTITLE: '남동탄 정상어학원',
@@ -990,16 +975,6 @@ async function saveToPad(){
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
-function printPhoto(){
-  const src = $('#resultImg').src, pa = $('#printArea');
-  pa.className = state.layout;
-  // 세로 1×4는 4x6 용지에 2장 나란히 (반으로 잘라서 2명이 나눠 가짐)
-  pa.innerHTML = state.layout === 'strip' ? `<img src="${src}"><img src="${src}">` : `<img src="${src}">`;
-  $('#pageStyle').textContent = '@page{ size:4in 6in; margin:0; }';
-  const imgs = [...pa.querySelectorAll('img')];
-  Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => i.onload = r))).then(() => window.print());
-}
-
 /* ---------- 학생 폰 화면 ---------- */
 function initViewer(path){
   document.body.classList.add('viewer');
@@ -1052,7 +1027,6 @@ async function ensureFonts(){
   $('#retakeBtn').onclick = () => { state.uploadId++; startShoot(); };
   $('#nextBtn').onclick = () => { state.uploadId++; state.shots = []; state.resultCanvas = null; show('home'); };
   $('#saveBtn').onclick = saveToPad;
-  $('#printBtn').onclick = printPhoto;
   addEventListener('pagehide', () => {
     if (!state.stream) return;
     state.runId++;
